@@ -1,0 +1,151 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Régua de Cobrança e Negociação</title>
+    <link rel="stylesheet" href="css/styles.css">
+</head>
+<body>
+    <header class="topbar">
+        <div>
+            <h1>Painel de Régua de Cobrança</h1>
+            <p class="subtitle">Gestão de inadimplência, simulação de acordos e histórico de acionamentos</p>
+        </div>
+        <button id="btnExportarCsv" class="btn btn-secondary">Exportar CSV</button>
+    </header>
+
+    <main class="container">
+        <!-- Barra de Filtros -->
+        <section class="filters-card">
+            <div class="filter-group">
+                <label for="filtroFaixa">Faixa de Atraso</label>
+                <select id="filtroFaixa">
+                    <option value="">Todas as faixas</option>
+                    <option value="1-30">1 a 30 dias (Preventivo)</option>
+                    <option value="31-60">31 a 60 dias (Cobrança Ativa)</option>
+                    <option value="61-90">61 a 90 dias (Pré-Negativação)</option>
+                    <option value="90+">Acima de 90 dias (Crítico)</option>
+                </select>
+            </div>
+
+            <div class="filter-group">
+                <label for="filtroStatus">Status do Título</label>
+                <select id="filtroStatus">
+                    <option value="Aberto" selected>Em Aberto</option>
+                    <option value="Negociado">Negociado</option>
+                    <option value="Todos">Todos</option>
+                </select>
+            </div>
+
+            <div class="summary-pill">
+                <span>Total na Página:</span>
+                <strong id="totalFiltrado">R$ 0,00</strong>
+            </div>
+        </section>
+
+        <!-- Tabela de Títulos -->
+        <section class="table-card">
+            <table>
+                <thead>
+                    <tr>
+                        <th>Documento</th>
+                        <th>Cliente</th>
+                        <th>CPF/CNPJ</th>
+                        <th>Vencimento</th>
+                        <th>Atraso</th>
+                        <th>Valor Original</th>
+                        <th>Status</th>
+                        <th>Ações</th>
+                    </tr>
+                </thead>
+                <tbody id="tabelaTitulos">
+                    <tr><td colspan="8" class="empty-state">Carregando títulos...</td></tr>
+                </tbody>
+            </table>
+
+            <!-- Controles de Paginação -->
+            <div class="pagination-bar">
+                <span id="infoPaginacao" class="subtitle">Página 1 de 1 (0 registros)</span>
+                <div class="pagination-actions">
+                    <button id="btnPaginaAnterior" class="btn btn-secondary" disabled>Anterior</button>
+                    <button id="btnProximaPagina" class="btn btn-secondary" disabled>Próxima</button>
+                </div>
+            </div>
+        </section>
+    </main>
+
+    <!-- Modal de Negociação e Histórico -->
+    <dialog id="modalNegociacao" class="modal">
+        <div class="modal-header">
+            <div>
+                <h2 id="modalTituloDoc">Negociar Título</h2>
+                <p id="modalClienteInfo" class="subtitle"></p>
+            </div>
+            <button id="btnFecharModal" class="btn-close" aria-label="Fechar">&times;</button>
+        </div>
+
+        <div class="modal-body">
+            <!-- Calculadora Interativa -->
+            <section class="calc-section">
+                <h3>Simulador de Acordo</h3>
+                <div class="calc-grid">
+                    <label>
+                        Multa (%)
+                        <input type="number" id="inputMulta" value="2" min="0" step="0.5">
+                    </label>
+                    <label>
+                        Juros ao mês (%)
+                        <input type="number" id="inputJuros" value="1" min="0" step="0.1">
+                    </label>
+                    <label>
+                        Desconto nos Juros (%)
+                        <input type="number" id="inputDesconto" value="0" min="0" max="100" step="5">
+                    </label>
+                </div>
+
+                <div class="calc-result">
+                    <div><span>Original:</span> <strong id="resOriginal">R$ 0,00</strong></div>
+                    <div><span>Multa + Juros:</span> <strong id="resEncargos">R$ 0,00</strong></div>
+                    <div><span>Desconto:</span> <strong id="resDesconto" class="text-success">- R$ 0,00</strong></div>
+                    <div class="total-box"><span>Proposta Final:</span> <strong id="resFinal">R$ 0,00</strong></div>
+                </div>
+            </section>
+
+            <!-- Formulário de Registro de Acionamento -->
+            <section class="action-section">
+                <h3>Registrar Acionamento</h3>
+                <form id="formAcionamento">
+                    <div class="form-row">
+                        <label>
+                            Canal de Contato
+                            <select id="inputCanal" required>
+                                <option value="WhatsApp">WhatsApp</option>
+                                <option value="Telefone">Telefone</option>
+                                <option value="E-mail">E-mail</option>
+                            </select>
+                        </label>
+                        <label class="checkbox-label">
+                            <input type="checkbox" id="inputMarcarNegociado">
+                            Marcar título como "Negociado"
+                        </label>
+                    </div>
+                    <label>
+                        Observação do Atendimento
+                        <textarea id="inputObservacao" rows="2" placeholder="Ex.: Cliente solicitou boleto atualizado para sexta-feira..." required></textarea>
+                    </label>
+                    <button type="submit" class="btn btn-primary">Salvar Acionamento</button>
+                </form>
+            </section>
+
+            <!-- Linha do Tempo do Histórico -->
+            <section class="history-section">
+                <h3>Histórico de Acionamentos</h3>
+                <ul id="listaHistorico" class="timeline"></ul>
+            </section>
+        </div>
+    </dialog>
+
+    <script type="module" src="js/app.js"></script>
+</body>
+</html>
